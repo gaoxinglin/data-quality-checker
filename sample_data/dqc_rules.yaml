@@ -1,0 +1,46 @@
+# dqc_rules.yaml — orders 表质量检查规则示例
+
+thresholds:
+  null_pct: 5.0
+  duplicate_pct: 1.0
+
+# 失败级别: error / warning / info
+fail_on: error
+
+# 预期列（缺失报错，多出警告）
+expected_columns:
+  - order_id
+  - customer_id
+  - product
+  - quantity
+  - price
+  - order_date
+  - status
+
+# 列级规则
+columns:
+  order_id:
+    not_null: true
+    unique: true
+  customer_id:
+    not_null: true
+  price:
+    not_null: true
+    min_value: 0
+    max_value: 100000
+  quantity:
+    not_null: true
+    min_value: 1
+  status:
+    allowed_values:
+      - completed
+      - pending
+      - shipped
+      - cancelled
+
+# 跨列检查（DuckDB SQL 表达式）
+cross_column_checks:
+  - expr: "quantity > 0 OR status = 'cancelled'"
+    description: "数量必须为正，除非订单已取消"
+  - expr: "price >= 0"
+    description: "价格不能为负数"
